@@ -1,4 +1,4 @@
-﻿name: Build and sign IPA
+name: Build and sign IPA
 
 on:
   workflow_dispatch:
