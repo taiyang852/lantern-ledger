@@ -6,11 +6,15 @@ on:
 jobs:
   build:
     runs-on: macos-latest
+    env:
+      OPENSSL3: /opt/homebrew/opt/openssl@3/bin/openssl
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install XcodeGen and OpenSSL 3
+        run: |
+          brew install xcodegen openssl@3
+          "$OPENSSL3" version
 
       - name: Generate project
         run: xcodegen generate
@@ -31,9 +35,9 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER="" \
             build
 
-      # 关键：不要直接导入预生成的 p12。我们那个 p12 是 PBESv2/AES-256，
-      # macOS 的 SecKeychainItemImport 读不了，报 "MAC verification failed (wrong password?)"。
-      # 所以在 runner 上用 LibreSSL 现场导出一个传统 3DES 的 p12 再导入。
+      # 系统自带的 /usr/bin/openssl 是 LibreSSL，导出的 p12 是 PBESv2，
+      # macOS 的 SecKeychainItemImport 读不了（报 "MAC verification failed (wrong password?)"）。
+      # 用 OpenSSL 3 的 -legacy 导出传统 RC2/3DES 版，Security 框架才认。
       - name: Materialize signing material
         env:
           IDENTITY_PEM_B64: ${{ secrets.SIGN_IDENTITY_PEM_B64 }}
@@ -54,12 +58,17 @@ jobs:
               raw = base64.b64decode(os.environ[env])
               pathlib.Path(out).write_bytes(raw)
               print(f"{out}: {len(raw)} bytes")
-          print("key.pem / cert.pem written")
           PY
-          openssl pkcs12 -export -inkey key.pem -in cert.pem -out signing.p12 \
-            -passout pass:"$P12_PASSWORD"
+          "$OPENSSL3" pkcs12 -export -legacy -inkey key.pem -in cert.pem \
+            -out signing.p12 -passout pass:"$P12_PASSWORD"
           ls -l signing.p12
-          openssl pkcs12 -in signing.p12 -passin pass:"$P12_PASSWORD" -noout -info 2>&1 | head -4
+          "$OPENSSL3" pkcs12 -in signing.p12 -passin pass:"$P12_PASSWORD" -noout -info 2>&1 | head -4
+          if "$OPENSSL3" pkcs12 -export -legacy -inkey key.pem -in cert.pem \
+               -out /dev/null -passout pass:"$P12_PASSWORD" 2>/dev/null; then
+            echo "legacy export ok"
+          else
+            echo "::warning::legacy export reported an issue, continuing"
+          fi
 
       - name: Import signing identity
         env:
