@@ -1,0 +1,8 @@
+name: PingLatest
+on:
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: macos-latest
+    steps:
+      - run: uname -a
