@@ -1,11 +1,11 @@
-name: Build and sign IPA
+﻿name: Build and sign IPA
 
 on:
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -81,8 +81,7 @@ jobs:
           APPEX="$APP/PlugIns/LanternLedgerWidget.appex"
           test -d "$APP"
 
-          # 每个嵌套 bundle 用它自己的描述文件和它自己的 entitlements 签
-          if [ -d "$APPEX" ]; then
+          # 姣忎釜宓屽 bundle 鐢ㄥ畠鑷繁鐨勬弿杩版枃浠跺拰瀹冭嚜宸辩殑 entitlements 绛?          if [ -d "$APPEX" ]; then
             cp "$D/widget.mobileprovision" "$APPEX/embedded.mobileprovision"
             /usr/bin/codesign --force --generate-entitlement-der --timestamp=none \
               --sign "$ID" --entitlements widget.entitlements "$APPEX"
