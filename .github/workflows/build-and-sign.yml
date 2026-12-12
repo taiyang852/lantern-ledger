@@ -59,16 +59,13 @@ jobs:
               pathlib.Path(out).write_bytes(raw)
               print(f"{out}: {len(raw)} bytes")
           PY
-          "$OPENSSL3" pkcs12 -export -legacy -inkey key.pem -in cert.pem \
-            -out signing.p12 -passout pass:"$P12_PASSWORD"
+          # 显式用 3DES（PBE-SHA1-3DES）：macOS 的 SecKeychainItemImport 只吃传统算法。
+          # 注意别回读这个文件做校验 —— OpenSSL 3 读 RC2/3DES 需要 legacy provider，会误报失败。
+          "$OPENSSL3" pkcs12 -export -legacy \
+            -inkey key.pem -in cert.pem -out signing.p12 \
+            -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1 \
+            -passout pass:"$P12_PASSWORD"
           ls -l signing.p12
-          "$OPENSSL3" pkcs12 -in signing.p12 -passin pass:"$P12_PASSWORD" -noout -info 2>&1 | head -4
-          if "$OPENSSL3" pkcs12 -export -legacy -inkey key.pem -in cert.pem \
-               -out /dev/null -passout pass:"$P12_PASSWORD" 2>/dev/null; then
-            echo "legacy export ok"
-          else
-            echo "::warning::legacy export reported an issue, continuing"
-          fi
 
       - name: Import signing identity
         env:
