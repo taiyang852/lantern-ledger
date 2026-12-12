@@ -1,0 +1,43 @@
+{
+  "teamId": "Z755M46R3X",
+  "teamPrefix": "Z755M46R3X",
+  "createdAt": "2026-12-12T12:53:00Z",
+  "createdVia": "developer.apple.com portal protocol (residential proxy session APPGRP01)",
+  "appGroups": [
+    {
+      "identifier": "group.com.vikramrohan.lanternledger",
+      "name": "Lantern Ledger",
+      "portalId": "Y6FN47P37Z",
+      "v1Type": "appGroups"
+    }
+  ],
+  "bundleIds": [
+    {
+      "identifier": "com.vikramrohan.lanternledger",
+      "name": "Lantern Ledger",
+      "portalId": "Q52DRS3Z34",
+      "capability": "Q52DRS3Z34_APP_GROUPS",
+      "role": "host"
+    },
+    {
+      "identifier": "com.vikramrohan.lanternledger.widget",
+      "name": "Lantern Ledger Widget",
+      "portalId": "X32Z7M8YBF",
+      "capability": "X32Z7M8YBF_APP_GROUPS",
+      "role": "widget"
+    }
+  ],
+  "portalEndpoints": {
+    "listAppGroups": "POST /services-account/QH65B2/account/ios/identifiers/listApplicationGroups.action",
+    "addAppGroup": "POST /services-account/QH65B2/account/ios/identifiers/addApplicationGroup.action",
+    "createBundleId": "POST /services-account/v1/bundleIds",
+    "createCapability": "POST /services-account/v1/bundleIdCapabilities",
+    "assignAppGroups": "PATCH /services-account/v1/bundleIds/{bundleIdPortalId}",
+    "readBundle": "POST /services-account/v1/bundleIds/{id} + X-HTTP-Method-Override: GET"
+  },
+  "authRequirements": {
+    "cookies": ["myacinfo", "acn01", "DSESSIONID", "dqsid"],
+    "headers": ["csrf", "csrf_ts", "x-requested-with: XMLHttpRequest"],
+    "teamId": "in data.attributes.teamId for v1 writes; form field teamId for QH65B2"
+  }
+}
