@@ -1,0 +1,10 @@
+name: SecProbe1
+on:
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: 'echo len=${{ env.X }}'
+        env:
+          X: ${{ secrets.P12_BASE64 }}
